@@ -21,8 +21,8 @@ class ModelConfig {
   static const kDefaultBaseUrl = 'https://apinexus.pro/v1';
   static const kDefaultVisionModel = 'gemini-3.5-flash';
 
-  /// APK 下载地址占位：出包并托管后，在设置页替换为真实链接。
-  static const kDefaultDownloadUrl = 'https://example.com/schedule-book/app-release.apk';
+  /// APK 下载地址：GitHub 仓库 release 目录下的安装包直链。
+  static const kDefaultDownloadUrl = 'https://github.com/Arthur106578/qimo/raw/main/release/app-release.apk';
 
   static const baseUrlKey = 'base_url';
   static const apiKeyKey = 'api_key';
