@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'i18n.dart';
 import 'pages/mode_select_page.dart';
@@ -35,6 +36,11 @@ class _ScheduleBookAppState extends State<ScheduleBookApp> {
           themeMode: widget.store.themeMode,
           locale: widget.store.locale,
           supportedLocales: supportedLocales,
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           localeResolutionCallback: (locale, supported) {
             if (locale == null) return supported.first;
             return supported.firstWhere(
