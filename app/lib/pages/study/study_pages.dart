@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../model.dart';
 import '../../store.dart';
 import '../../theme.dart';
+import '../../widgets/book_nav_bar.dart';
 import '../../widgets/common.dart';
 import '../../widgets/editors.dart';
+import '../../widgets/profile_hero.dart';
 import '../../widgets/model_config_block.dart';
 import '../../widgets/settings_blocks.dart';
 import '../../widgets/sync_block.dart';
@@ -37,24 +39,41 @@ class _StudyShellState extends State<StudyShell> {
     ];
     return Scaffold(
       appBar: AppBar(title: Text(titles[_index], style: BookText.headline)),
-      body: pages[_index],
-      bottomNavigationBar: NavigationBar(
+      body: PageBackdrop(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 240),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.025, 0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: KeyedSubtree(key: ValueKey(_index), child: pages[_index]),
+        ),
+      ),
+      bottomNavigationBar: BookNavBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            selectedIcon: const Icon(Icons.menu_book_rounded),
+        onSelected: (i) => setState(() => _index = i),
+        items: [
+          BookNavItem(
+            icon: Icons.menu_book_outlined,
+            activeIcon: Icons.menu_book_rounded,
             label: widget.store.t('courses'),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.check_box_outlined),
-            selectedIcon: const Icon(Icons.check_box_rounded),
+          BookNavItem(
+            icon: Icons.check_box_outlined,
+            activeIcon: Icons.check_box_rounded,
             label: widget.store.t('studyPlan'),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline_rounded),
-            selectedIcon: const Icon(Icons.person_rounded),
+          BookNavItem(
+            icon: Icons.person_outline_rounded,
+            activeIcon: Icons.person_rounded,
             label: widget.store.t('profile'),
           ),
         ],
@@ -71,7 +90,7 @@ class _CourseTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
       children: [
         SectionHeader(
           title: store.t('timetable'),
@@ -93,7 +112,7 @@ class _CourseTab extends StatelessWidget {
         ),
         gap16,
         if (store.courses.isEmpty)
-          EmptyHint(text: store.t('noData'))
+          EmptyHint(text: store.t('noData'), icon: Icons.menu_book_outlined)
         else
           ...store.courses.map((c) => _CourseCard(course: c, store: store)),
         gap12,
@@ -106,7 +125,7 @@ class _CourseTab extends StatelessWidget {
         SectionHeader(title: store.t('homework')),
         gap16,
         if (store.homeworks.isEmpty)
-          EmptyHint(text: store.t('noData'))
+          EmptyHint(text: store.t('noData'), icon: Icons.assignment_outlined)
         else
           ...store.homeworks.map((hw) => _HomeworkCard(hw: hw, store: store)),
         gap12,
@@ -297,12 +316,12 @@ class _StudyPlanTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
       children: [
         SectionHeader(title: store.t('plans')),
         gap16,
         if (store.studyPlans.isEmpty)
-          EmptyHint(text: store.t('noData'))
+          EmptyHint(text: store.t('noData'), icon: Icons.checklist_rounded)
         else
           ...store.studyPlans.map(
             (e) => EntryTile(
@@ -340,7 +359,7 @@ class _StudyPlanTab extends StatelessWidget {
         SectionHeader(title: store.t('goals')),
         gap16,
         if (store.studyGoals.isEmpty)
-          EmptyHint(text: store.t('noData'))
+          EmptyHint(text: store.t('noData'), icon: Icons.flag_outlined)
         else
           ...store.studyGoals.map(
             (e) => EntryTile(
@@ -387,9 +406,17 @@ class _StudyProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
       children: [
-        Text(store.t('studyProfile'), style: BookText.title),
+        ProfileHero(
+          name: store.studyProfile.c,
+          subtitle: [
+            store.studyProfile.a,
+            store.studyProfile.b,
+          ].where((e) => e.trim().isNotEmpty).join(' · '),
+          icon: Icons.school_rounded,
+          tag: store.t('studyProfile'),
+        ),
         gap24,
         SectionHeader(title: store.t('profile')),
         gap16,

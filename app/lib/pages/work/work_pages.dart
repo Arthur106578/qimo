@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../store.dart';
 import '../../theme.dart';
+import '../../widgets/book_nav_bar.dart';
 import '../../widgets/common.dart';
 import '../../widgets/editors.dart';
+import '../../widgets/profile_hero.dart';
 import '../../widgets/model_config_block.dart';
 import '../../widgets/settings_blocks.dart';
 import '../../widgets/sync_block.dart';
@@ -35,24 +37,41 @@ class _WorkShellState extends State<WorkShell> {
     ];
     return Scaffold(
       appBar: AppBar(title: Text(titles[_index], style: BookText.headline)),
-      body: pages[_index],
-      bottomNavigationBar: NavigationBar(
+      body: PageBackdrop(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 240),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.025, 0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: KeyedSubtree(key: ValueKey(_index), child: pages[_index]),
+        ),
+      ),
+      bottomNavigationBar: BookNavBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.event_note_outlined),
-            selectedIcon: const Icon(Icons.event_note_rounded),
+        onSelected: (i) => setState(() => _index = i),
+        items: [
+          BookNavItem(
+            icon: Icons.event_note_outlined,
+            activeIcon: Icons.event_note_rounded,
             label: widget.store.t('schedule'),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.track_changes_outlined),
-            selectedIcon: const Icon(Icons.track_changes_rounded),
+          BookNavItem(
+            icon: Icons.track_changes_outlined,
+            activeIcon: Icons.track_changes_rounded,
             label: widget.store.t('workPlan'),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.business_center_outlined),
-            selectedIcon: const Icon(Icons.business_center_rounded),
+          BookNavItem(
+            icon: Icons.business_center_outlined,
+            activeIcon: Icons.business_center_rounded,
             label: widget.store.t('profile'),
           ),
         ],
@@ -69,12 +88,12 @@ class _ScheduleTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
       children: [
         SectionHeader(title: store.t('schedule')),
         gap16,
         if (store.workSchedules.isEmpty)
-          EmptyHint(text: store.t('noData'))
+          EmptyHint(text: store.t('noData'), icon: Icons.event_note_outlined)
         else
           ...store.workSchedules.map(
             (e) => Padding(
@@ -124,7 +143,7 @@ class _ScheduleTab extends StatelessWidget {
         SectionHeader(title: store.t('workTask')),
         gap16,
         if (store.workTasks.isEmpty)
-          EmptyHint(text: store.t('noData'))
+          EmptyHint(text: store.t('noData'), icon: Icons.task_alt_outlined)
         else
           ...store.workTasks.map(
             (e) => Padding(
@@ -180,12 +199,12 @@ class _WorkPlanTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
       children: [
         SectionHeader(title: store.t('goals')),
         gap16,
         if (store.workGoals.isEmpty)
-          EmptyHint(text: store.t('noData'))
+          EmptyHint(text: store.t('noData'), icon: Icons.flag_outlined)
         else
           ...store.workGoals.map(
             (e) => EntryTile(
@@ -222,7 +241,7 @@ class _WorkPlanTab extends StatelessWidget {
         SectionHeader(title: store.t('plans')),
         gap16,
         if (store.workPlans.isEmpty)
-          EmptyHint(text: store.t('noData'))
+          EmptyHint(text: store.t('noData'), icon: Icons.checklist_rounded)
         else
           ...store.workPlans.map(
             (e) => EntryTile(
@@ -268,9 +287,17 @@ class _WorkProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
       children: [
-        Text(store.t('workProfile'), style: BookText.title),
+        ProfileHero(
+          name: store.workProfile.c,
+          subtitle: [
+            store.workProfile.a,
+            store.workProfile.b,
+          ].where((e) => e.trim().isNotEmpty).join(' · '),
+          icon: Icons.business_center_rounded,
+          tag: store.t('workProfile'),
+        ),
         gap24,
         SectionHeader(title: store.t('profile')),
         gap16,
