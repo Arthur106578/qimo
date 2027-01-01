@@ -22,7 +22,8 @@ class ModelConfig {
   static const kDefaultVisionModel = 'gemini-3.5-flash';
 
   /// APK 下载地址：GitHub 仓库 release 目录下的安装包直链。
-  static const kDefaultDownloadUrl = 'https://github.com/Arthur106578/qimo/raw/main/release/app-release.apk';
+  static const kDefaultDownloadUrl =
+      'https://github.com/Arthur106578/qimo/raw/main/release/app-release.apk';
 
   static const baseUrlKey = 'base_url';
   static const apiKeyKey = 'api_key';

@@ -8,9 +8,21 @@ import 'package:flutter/services.dart';
 /// ink #1E2430 / ink.secondary #6B7280 / line #E5E8EE。
 /// 深色按同一套明度关系反相，背景 #14181F。
 abstract final class BookText {
-  static const display = TextStyle(fontSize: 30, fontWeight: FontWeight.w700, height: 1.15);
-  static const title = TextStyle(fontSize: 22, fontWeight: FontWeight.w600, height: 1.25);
-  static const headline = TextStyle(fontSize: 18, fontWeight: FontWeight.w600, height: 1.3);
+  static const display = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    height: 1.15,
+  );
+  static const title = TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+    height: 1.25,
+  );
+  static const headline = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+  );
   static const body = TextStyle(fontSize: 16, height: 1.55);
   static const callout = TextStyle(fontSize: 15, height: 1.5);
   static const caption = TextStyle(fontSize: 13, height: 1.4);
@@ -72,16 +84,17 @@ ThemeData buildBookTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final p = dark ? BookPalette.dark : BookPalette.light;
   final base = ThemeData(useMaterial3: true, brightness: brightness);
-  final scheme = ColorScheme.fromSeed(
-    seedColor: p.accent,
-    brightness: brightness,
-    surface: p.paper,
-  ).copyWith(
-    primary: p.accent,
-    onPrimary: dark ? const Color(0xFF14181F) : Colors.white,
-    error: p.danger,
-    outline: p.line,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: p.accent,
+        brightness: brightness,
+        surface: p.paper,
+      ).copyWith(
+        primary: p.accent,
+        onPrimary: dark ? const Color(0xFF14181F) : Colors.white,
+        error: p.danger,
+        outline: p.line,
+      );
 
   final textTheme = base.textTheme
       .apply(bodyColor: p.ink, displayColor: p.ink)
@@ -109,7 +122,9 @@ ThemeData buildBookTheme(Brightness brightness) {
       centerTitle: false,
       titleSpacing: 20,
       foregroundColor: p.ink,
-      systemOverlayStyle: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      systemOverlayStyle: dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: p.paper,
@@ -121,17 +136,23 @@ ThemeData buildBookTheme(Brightness brightness) {
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: p.accent,
-        foregroundColor: scheme.onPrimary,
-        minimumSize: const Size.fromHeight(52),
-        shape: const RoundedRectangleBorder(borderRadius: r20),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-      ).copyWith(
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.pressed) ? p.accentDeep : p.accent,
-        ),
-      ),
+      style:
+          FilledButton.styleFrom(
+            backgroundColor: p.accent,
+            foregroundColor: scheme.onPrimary,
+            minimumSize: const Size.fromHeight(52),
+            shape: const RoundedRectangleBorder(borderRadius: r20),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ).copyWith(
+            backgroundColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.pressed)
+                  ? p.accentDeep
+                  : p.accent,
+            ),
+          ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
@@ -146,8 +167,14 @@ ThemeData buildBookTheme(Brightness brightness) {
       filled: true,
       fillColor: p.card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: OutlineInputBorder(borderRadius: r12, borderSide: BorderSide(color: p.line)),
-      enabledBorder: OutlineInputBorder(borderRadius: r12, borderSide: BorderSide(color: p.line)),
+      border: OutlineInputBorder(
+        borderRadius: r12,
+        borderSide: BorderSide(color: p.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: r12,
+        borderSide: BorderSide(color: p.line),
+      ),
       focusedBorder: OutlineInputBorder(
         borderRadius: r12,
         borderSide: BorderSide(color: p.accent, width: 1.6),

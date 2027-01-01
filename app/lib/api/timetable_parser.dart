@@ -21,7 +21,10 @@ class TimetableParser {
 [{"name":"高等数学","location":"主楼 301","time":"周一 1-2 节"}]
 ''';
 
-  Future<List<Course>> recognize(Uint8List image, {String mime = 'image/jpeg'}) async {
+  Future<List<Course>> recognize(
+    Uint8List image, {
+    String mime = 'image/jpeg',
+  }) async {
     final raw = await client.chat(
       model: client.config.visionModel,
       prompt: _prompt,
@@ -47,12 +50,14 @@ class TimetableParser {
     }
     return decoded
         .whereType<Map>()
-        .map((e) => Course(
-              id: AppStoreId.newId(),
-              name: (e['name'] ?? '').toString().trim(),
-              location: (e['location'] ?? '').toString().trim(),
-              time: (e['time'] ?? '').toString().trim(),
-            ))
+        .map(
+          (e) => Course(
+            id: AppStoreId.newId(),
+            name: (e['name'] ?? '').toString().trim(),
+            location: (e['location'] ?? '').toString().trim(),
+            time: (e['time'] ?? '').toString().trim(),
+          ),
+        )
         .where((c) => c.name.isNotEmpty)
         .toList();
   }

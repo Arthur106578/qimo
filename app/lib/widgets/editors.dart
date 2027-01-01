@@ -43,7 +43,8 @@ Future<Entry?> openEntryEditor(
               controller: title,
               autofocus: existing == null,
               decoration: InputDecoration(hintText: titleLabel),
-              validator: (v) => (v == null || v.trim().isEmpty) ? titleLabel : null,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? titleLabel : null,
             ),
             gap12,
             if (detailLabel != null)
@@ -119,8 +120,9 @@ Future<Course?> openCourseEditor(
               controller: name,
               autofocus: existing == null,
               decoration: InputDecoration(hintText: store.t('courseName')),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? store.t('courseName') : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? store.t('courseName')
+                  : null,
             ),
             gap12,
             TextFormField(

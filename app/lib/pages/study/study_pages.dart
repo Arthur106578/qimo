@@ -7,6 +7,7 @@ import '../../widgets/common.dart';
 import '../../widgets/editors.dart';
 import '../../widgets/model_config_block.dart';
 import '../../widgets/settings_blocks.dart';
+import '../../widgets/sync_block.dart';
 import '../../widgets/timetable_import.dart';
 import '../about_page.dart';
 
@@ -76,12 +77,20 @@ class _CourseTab extends StatelessWidget {
           title: store.t('timetable'),
           action: IconButton(
             tooltip: store.t('photoImport'),
-            icon: Icon(Icons.photo_camera_outlined, color: BookPalette.of(context).accent),
+            icon: Icon(
+              Icons.photo_camera_outlined,
+              color: BookPalette.of(context).accent,
+            ),
             onPressed: () => importTimetable(context, store),
           ),
         ),
         gap8,
-        Text(store.t('tapToImport'), style: BookText.caption.copyWith(color: BookPalette.of(context).inkSoft)),
+        Text(
+          store.t('tapToImport'),
+          style: BookText.caption.copyWith(
+            color: BookPalette.of(context).inkSoft,
+          ),
+        ),
         gap16,
         if (store.courses.isEmpty)
           EmptyHint(text: store.t('noData'))
@@ -111,12 +120,20 @@ class _CourseTab extends StatelessWidget {
   }
 
   Future<void> _editCourse(BuildContext context, Course? existing) async {
-    final course = await openCourseEditor(context, store: store, existing: existing);
+    final course = await openCourseEditor(
+      context,
+      store: store,
+      existing: existing,
+    );
     if (course != null) await store.upsertCourse(course);
   }
 
   Future<void> _editHomework(BuildContext context, Homework? existing) async {
-    final hw = await openHomeworkEditor(context, store: store, existing: existing);
+    final hw = await openHomeworkEditor(
+      context,
+      store: store,
+      existing: existing,
+    );
     if (hw != null) await store.upsertHomework(hw);
   }
 }
@@ -139,21 +156,31 @@ class _CourseCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(course.name, style: BookText.body.copyWith(color: p.ink)),
+                  Text(
+                    course.name,
+                    style: BookText.body.copyWith(color: p.ink),
+                  ),
                   gap4,
                   if (course.location.isNotEmpty)
-                    Text('${store.t('location')}：${course.location}',
-                        style: BookText.caption.copyWith(color: p.inkSoft)),
+                    Text(
+                      '${store.t('location')}：${course.location}',
+                      style: BookText.caption.copyWith(color: p.inkSoft),
+                    ),
                   if (course.time.isNotEmpty)
-                    Text('${store.t('time')}：${course.time}',
-                        style: BookText.caption.copyWith(color: p.inkSoft)),
+                    Text(
+                      '${store.t('time')}：${course.time}',
+                      style: BookText.caption.copyWith(color: p.inkSoft),
+                    ),
                 ],
               ),
             ),
             IconButton(
               icon: Icon(Icons.edit_outlined, size: 20, color: p.inkSoft),
-              onPressed: () => openCourseEditor(context, store: store, existing: course)
-                  .then((c) => c != null ? store.upsertCourse(c) : null),
+              onPressed: () => openCourseEditor(
+                context,
+                store: store,
+                existing: course,
+              ).then((c) => c != null ? store.upsertCourse(c) : null),
             ),
             IconButton(
               icon: Icon(Icons.delete_outline, size: 20, color: p.danger),
@@ -202,26 +229,40 @@ class _HomeworkCard extends StatelessWidget {
                       children: [
                         if (hw.subject.isNotEmpty)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: p.accentWash,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(hw.subject,
-                                style: BookText.caption.copyWith(color: p.accentDeep)),
+                            child: Text(
+                              hw.subject,
+                              style: BookText.caption.copyWith(
+                                color: p.accentDeep,
+                              ),
+                            ),
                           ),
                       ],
                     ),
                     gap4,
-                    Text(hw.content, style: hw.done ? doneStyle : BookText.body.copyWith(color: p.ink)),
+                    Text(
+                      hw.content,
+                      style: hw.done
+                          ? doneStyle
+                          : BookText.body.copyWith(color: p.ink),
+                    ),
                     if (hw.deadline.isNotEmpty) ...[
                       gap4,
                       Row(
                         children: [
                           Icon(Icons.event_rounded, size: 14, color: p.inkSoft),
                           const SizedBox(width: 4),
-                          Text('${store.t('deadline')}：${hw.deadline}',
-                              style: BookText.caption.copyWith(color: p.inkSoft)),
+                          Text(
+                            '${store.t('deadline')}：${hw.deadline}',
+                            style: BookText.caption.copyWith(color: p.inkSoft),
+                          ),
                         ],
                       ),
                     ],
@@ -231,8 +272,11 @@ class _HomeworkCard extends StatelessWidget {
             ),
             IconButton(
               icon: Icon(Icons.edit_outlined, size: 20, color: p.inkSoft),
-              onPressed: () => openHomeworkEditor(context, store: store, existing: hw)
-                  .then((h) => h != null ? store.upsertHomework(h) : null),
+              onPressed: () => openHomeworkEditor(
+                context,
+                store: store,
+                existing: hw,
+              ).then((h) => h != null ? store.upsertHomework(h) : null),
             ),
             IconButton(
               icon: Icon(Icons.delete_outline, size: 20, color: p.danger),
@@ -260,24 +304,35 @@ class _StudyPlanTab extends StatelessWidget {
         if (store.studyPlans.isEmpty)
           EmptyHint(text: store.t('noData'))
         else
-          ...store.studyPlans.map((e) => EntryTile(
-                entry: e,
-                onToggle: () => store.toggleEntry(store.studyPlans, e.id),
-                onEdit: () => openEntryEditor(
-                  context,
-                  store: store,
-                  existing: e,
-                  titleLabel: store.t('plans'),
-                ).then((v) => v != null ? store.upsertEntry(store.studyPlans, v) : null),
-                onDelete: () => store.removeEntry(store.studyPlans, e.id),
-              )),
+          ...store.studyPlans.map(
+            (e) => EntryTile(
+              entry: e,
+              onToggle: () => store.toggleEntry(store.studyPlans, e.id),
+              onEdit: () =>
+                  openEntryEditor(
+                    context,
+                    store: store,
+                    existing: e,
+                    titleLabel: store.t('plans'),
+                  ).then(
+                    (v) => v != null
+                        ? store.upsertEntry(store.studyPlans, v)
+                        : null,
+                  ),
+              onDelete: () => store.removeEntry(store.studyPlans, e.id),
+            ),
+          ),
         gap12,
         OutlinedButton.icon(
-          onPressed: () => openEntryEditor(
-            context,
-            store: store,
-            titleLabel: store.t('plans'),
-          ).then((v) => v != null ? store.upsertEntry(store.studyPlans, v) : null),
+          onPressed: () =>
+              openEntryEditor(
+                context,
+                store: store,
+                titleLabel: store.t('plans'),
+              ).then(
+                (v) =>
+                    v != null ? store.upsertEntry(store.studyPlans, v) : null,
+              ),
           icon: const Icon(Icons.add_rounded),
           label: Text(store.t('add')),
         ),
@@ -287,24 +342,35 @@ class _StudyPlanTab extends StatelessWidget {
         if (store.studyGoals.isEmpty)
           EmptyHint(text: store.t('noData'))
         else
-          ...store.studyGoals.map((e) => EntryTile(
-                entry: e,
-                onToggle: () => store.toggleEntry(store.studyGoals, e.id),
-                onEdit: () => openEntryEditor(
-                  context,
-                  store: store,
-                  existing: e,
-                  titleLabel: store.t('goals'),
-                ).then((v) => v != null ? store.upsertEntry(store.studyGoals, v) : null),
-                onDelete: () => store.removeEntry(store.studyGoals, e.id),
-              )),
+          ...store.studyGoals.map(
+            (e) => EntryTile(
+              entry: e,
+              onToggle: () => store.toggleEntry(store.studyGoals, e.id),
+              onEdit: () =>
+                  openEntryEditor(
+                    context,
+                    store: store,
+                    existing: e,
+                    titleLabel: store.t('goals'),
+                  ).then(
+                    (v) => v != null
+                        ? store.upsertEntry(store.studyGoals, v)
+                        : null,
+                  ),
+              onDelete: () => store.removeEntry(store.studyGoals, e.id),
+            ),
+          ),
         gap12,
         OutlinedButton.icon(
-          onPressed: () => openEntryEditor(
-            context,
-            store: store,
-            titleLabel: store.t('goals'),
-          ).then((v) => v != null ? store.upsertEntry(store.studyGoals, v) : null),
+          onPressed: () =>
+              openEntryEditor(
+                context,
+                store: store,
+                titleLabel: store.t('goals'),
+              ).then(
+                (v) =>
+                    v != null ? store.upsertEntry(store.studyGoals, v) : null,
+              ),
           icon: const Icon(Icons.add_rounded),
           label: Text(store.t('add')),
         ),
@@ -345,13 +411,14 @@ class _StudyProfileTab extends StatelessWidget {
         gap24,
         ModelConfigBlock(store: store),
         gap24,
+        SyncBlock(store: store),
+        gap24,
         SectionHeader(title: store.t('project')),
         gap16,
         ProjectBlock(
           store: store,
-          onOpenLicense: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => AboutPage(store: store)),
-          ),
+          onOpenLicense: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => AboutPage(store: store))),
         ),
       ],
     );

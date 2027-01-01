@@ -19,10 +19,20 @@ void main() {
   });
 
   test('Course / Homework / ProfileInfo JSON 往返一致', () {
-    final course = Course(id: 'c1', name: '高数', location: '主楼 301', time: '周一 1-2 节');
+    final course = Course(
+      id: 'c1',
+      name: '高数',
+      location: '主楼 301',
+      time: '周一 1-2 节',
+    );
     expect(Course.fromJson(course.toJson()).name, '高数');
 
-    final hw = Homework(id: 'h1', subject: '物理', content: '习题 3 页', deadline: '周四');
+    final hw = Homework(
+      id: 'h1',
+      subject: '物理',
+      content: '习题 3 页',
+      deadline: '周四',
+    );
     expect(Homework.fromJson(hw.toJson()).content, '习题 3 页');
 
     final profile = ProfileInfo(a: '云大', b: '大一', c: '张三');

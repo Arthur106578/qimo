@@ -75,7 +75,9 @@ class _ConfigEditorState extends State<_ConfigEditor> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
@@ -93,7 +95,11 @@ class _ConfigEditorState extends State<_ConfigEditor> {
             decoration: InputDecoration(
               hintText: widget.store.t('apiKey'),
               suffixIcon: IconButton(
-                icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
             ),
@@ -101,12 +107,16 @@ class _ConfigEditorState extends State<_ConfigEditor> {
           gap12,
           TextField(
             controller: _visionModel,
-            decoration: InputDecoration(hintText: widget.store.t('visionModel')),
+            decoration: InputDecoration(
+              hintText: widget.store.t('visionModel'),
+            ),
           ),
           gap12,
           TextField(
             controller: _downloadUrl,
-            decoration: InputDecoration(hintText: widget.store.t('downloadUrl')),
+            decoration: InputDecoration(
+              hintText: widget.store.t('downloadUrl'),
+            ),
           ),
           gap24,
           FilledButton(

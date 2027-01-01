@@ -9,7 +9,11 @@ enum AppMode { study, work }
 
 /// 入口页：应用名 + 模式选择（学习 / 工作）。
 class ModeSelectPage extends StatelessWidget {
-  const ModeSelectPage({super.key, required this.store, required this.onSelect});
+  const ModeSelectPage({
+    super.key,
+    required this.store,
+    required this.onSelect,
+  });
 
   final AppStore store;
   final ValueChanged<AppMode> onSelect;
@@ -22,9 +26,15 @@ class ModeSelectPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 48, 24, 32),
           children: [
-            Text(store.t('appTitle'), style: BookText.display.copyWith(color: p.ink)),
+            Text(
+              store.t('appTitle'),
+              style: BookText.display.copyWith(color: p.ink),
+            ),
             gap8,
-            Text(store.t('pickMode'), style: BookText.callout.copyWith(color: p.inkSoft)),
+            Text(
+              store.t('pickMode'),
+              style: BookText.callout.copyWith(color: p.inkSoft),
+            ),
             gap32,
             _ModeCard(
               icon: Icons.school_rounded,

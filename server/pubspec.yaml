@@ -1,0 +1,5 @@
+name: schedule_book_server
+description: 安排本云端同步服务（Dart，零第三方依赖）。
+publish_to: none
+environment:
+  sdk: ^3.13.0

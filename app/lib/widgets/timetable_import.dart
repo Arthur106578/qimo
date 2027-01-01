@@ -17,9 +17,7 @@ Future<void> importTimetable(BuildContext context, AppStore store) async {
   final navigator = Navigator.of(context);
 
   if (!store.config.isReady) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(store.t('needConfig'))),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(store.t('needConfig'))));
     return;
   }
 
@@ -31,7 +29,9 @@ Future<void> importTimetable(BuildContext context, AppStore store) async {
   try {
     file = await picker.pickImage(source: source, imageQuality: 85);
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('${store.t('importFail')}：$e')));
+    messenger.showSnackBar(
+      SnackBar(content: Text('${store.t('importFail')}：$e')),
+    );
     return;
   }
   if (file == null) return;
@@ -41,7 +41,9 @@ Future<void> importTimetable(BuildContext context, AppStore store) async {
   try {
     bytes = await file.readAsBytes();
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('${store.t('importFail')}：$e')));
+    messenger.showSnackBar(
+      SnackBar(content: Text('${store.t('importFail')}：$e')),
+    );
     return;
   }
   if (!context.mounted) return;
@@ -68,10 +70,8 @@ Future<void> importTimetable(BuildContext context, AppStore store) async {
 
   final client = ChatClient(store.config);
   try {
-    final courses = await TimetableParser(client).recognize(
-      bytes,
-      mime: file.mimeType ?? 'image/jpeg',
-    );
+    final courses = await TimetableParser(client)
+        .recognize(bytes, mime: file.mimeType ?? 'image/jpeg');
     navigator.pop(); // 关闭 loading
 
     final existing = store.courses.map((c) => '${c.name}|${c.time}').toSet();
@@ -83,7 +83,9 @@ Future<void> importTimetable(BuildContext context, AppStore store) async {
     }
     messenger.showSnackBar(
       SnackBar(
-        content: Text(store.t('importDone').replaceFirst('{n}', '${newOnes.length}')),
+        content: Text(
+          store.t('importDone').replaceFirst('{n}', '${newOnes.length}'),
+        ),
       ),
     );
   } on ApiException catch (e) {

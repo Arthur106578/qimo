@@ -26,9 +26,15 @@ class AboutPage extends StatelessWidget {
                 children: [
                   Text(store.t('appTitle'), style: BookText.title),
                   gap8,
-                  Text(store.t('studyDesc'), style: BookText.callout.copyWith(color: p.inkSoft)),
+                  Text(
+                    store.t('studyDesc'),
+                    style: BookText.callout.copyWith(color: p.inkSoft),
+                  ),
                   gap4,
-                  Text(store.t('workDesc'), style: BookText.callout.copyWith(color: p.inkSoft)),
+                  Text(
+                    store.t('workDesc'),
+                    style: BookText.callout.copyWith(color: p.inkSoft),
+                  ),
                 ],
               ),
             ),
@@ -38,8 +44,10 @@ class AboutPage extends StatelessWidget {
             Panel(
               child: Center(
                 child: store.config.downloadUrl.trim().isEmpty
-                    ? Text(store.t('notSet'),
-                        style: BookText.callout.copyWith(color: p.inkSoft))
+                    ? Text(
+                        store.t('notSet'),
+                        style: BookText.callout.copyWith(color: p.inkSoft),
+                      )
                     : Column(
                         children: [
                           QrImageView(
@@ -52,11 +60,15 @@ class AboutPage extends StatelessWidget {
                             ),
                           ),
                           gap12,
-                          Text(store.t('qrHint'),
-                              style: BookText.callout.copyWith(color: p.ink)),
+                          Text(
+                            store.t('qrHint'),
+                            style: BookText.callout.copyWith(color: p.ink),
+                          ),
                           gap8,
-                          Text(store.config.downloadUrl.trim(),
-                              style: BookText.caption.copyWith(color: p.inkSoft)),
+                          Text(
+                            store.config.downloadUrl.trim(),
+                            style: BookText.caption.copyWith(color: p.inkSoft),
+                          ),
                         ],
                       ),
               ),

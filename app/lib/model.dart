@@ -18,18 +18,18 @@ class Course {
   String time;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'location': location,
-        'time': time,
-      };
+    'id': id,
+    'name': name,
+    'location': location,
+    'time': time,
+  };
 
   factory Course.fromJson(Map<String, dynamic> j) => Course(
-        id: j['id'] as String,
-        name: (j['name'] ?? '') as String,
-        location: (j['location'] ?? '') as String,
-        time: (j['time'] ?? '') as String,
-      );
+    id: j['id'] as String,
+    name: (j['name'] ?? '') as String,
+    location: (j['location'] ?? '') as String,
+    time: (j['time'] ?? '') as String,
+  );
 }
 
 class Homework {
@@ -48,20 +48,20 @@ class Homework {
   bool done;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'subject': subject,
-        'content': content,
-        'deadline': deadline,
-        'done': done,
-      };
+    'id': id,
+    'subject': subject,
+    'content': content,
+    'deadline': deadline,
+    'done': done,
+  };
 
   factory Homework.fromJson(Map<String, dynamic> j) => Homework(
-        id: j['id'] as String,
-        subject: (j['subject'] ?? '') as String,
-        content: (j['content'] ?? '') as String,
-        deadline: (j['deadline'] ?? '') as String,
-        done: (j['done'] ?? false) as bool,
-      );
+    id: j['id'] as String,
+    subject: (j['subject'] ?? '') as String,
+    content: (j['content'] ?? '') as String,
+    deadline: (j['deadline'] ?? '') as String,
+    done: (j['done'] ?? false) as bool,
+  );
 }
 
 class Entry {
@@ -80,20 +80,20 @@ class Entry {
   bool done;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'detail': detail,
-        'deadline': deadline,
-        'done': done,
-      };
+    'id': id,
+    'title': title,
+    'detail': detail,
+    'deadline': deadline,
+    'done': done,
+  };
 
   factory Entry.fromJson(Map<String, dynamic> j) => Entry(
-        id: j['id'] as String,
-        title: (j['title'] ?? '') as String,
-        detail: (j['detail'] ?? '') as String,
-        deadline: j['deadline'] as String?,
-        done: (j['done'] ?? false) as bool,
-      );
+    id: j['id'] as String,
+    title: (j['title'] ?? '') as String,
+    detail: (j['detail'] ?? '') as String,
+    deadline: j['deadline'] as String?,
+    done: (j['done'] ?? false) as bool,
+  );
 }
 
 /// 个人基本信息：学习侧与工作侧各一份。
@@ -108,8 +108,8 @@ class ProfileInfo {
   Map<String, dynamic> toJson() => {'a': a, 'b': b, 'c': c};
 
   factory ProfileInfo.fromJson(Map<String, dynamic> j) => ProfileInfo(
-        a: (j['a'] ?? '') as String,
-        b: (j['b'] ?? '') as String,
-        c: (j['c'] ?? '') as String,
-      );
+    a: (j['a'] ?? '') as String,
+    b: (j['b'] ?? '') as String,
+    c: (j['c'] ?? '') as String,
+  );
 }

@@ -42,7 +42,12 @@ class Panel extends StatelessWidget {
 
 /// 区块标题：左侧加粗小标题，右侧可选操作按钮。
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({super.key, required this.title, this.subtitle, this.action});
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.action,
+  });
   final String title;
   final String? subtitle;
   final Widget? action;
@@ -60,7 +65,10 @@ class SectionHeader extends StatelessWidget {
               Text(title, style: BookText.headline.copyWith(color: p.ink)),
               if (subtitle != null) ...[
                 gap4,
-                Text(subtitle!, style: BookText.caption.copyWith(color: p.inkSoft)),
+                Text(
+                  subtitle!,
+                  style: BookText.caption.copyWith(color: p.inkSoft),
+                ),
               ],
             ],
           ),
@@ -149,7 +157,9 @@ class EntryTile extends StatelessWidget {
                 children: [
                   Text(
                     entry.title,
-                    style: entry.done ? doneStyle : BookText.body.copyWith(color: p.ink),
+                    style: entry.done
+                        ? doneStyle
+                        : BookText.body.copyWith(color: p.ink),
                   ),
                   if (entry.detail.isNotEmpty) ...[
                     gap4,

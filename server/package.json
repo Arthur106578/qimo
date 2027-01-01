@@ -1,0 +1,14 @@
+{
+  "name": "schedule-book-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "安排本云端同步服务：本地 Node 开发服务器与 Vercel Functions 兼容。",
+  "scripts": {
+    "dev": "node tool/dev-server.mjs 5301",
+    "start": "node tool/dev-server.mjs 5301"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

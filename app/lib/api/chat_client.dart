@@ -17,15 +17,16 @@ class ApiException implements Exception {
 ///
 /// [chat] 多模态一问一答：发文字 + 图片，收一段文字。
 class ChatClient {
-  ChatClient(this.config, {http.Client? client}) : _client = client ?? http.Client();
+  ChatClient(this.config, {http.Client? client})
+    : _client = client ?? http.Client();
 
   final ModelConfig config;
   final http.Client _client;
 
   Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ${config.apiKey}',
-      };
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ${config.apiKey}',
+  };
 
   /// 发一段对话，返回第一段文字回答。[image] 不为空时按多模态格式发送。
   Future<String> chat({
@@ -55,9 +56,7 @@ class ChatClient {
     if (image != null) {
       content.add({
         'type': 'image_url',
-        'image_url': {
-          'url': 'data:$imageMime;base64,${base64Encode(image)}',
-        },
+        'image_url': {'url': 'data:$imageMime;base64,${base64Encode(image)}'},
       });
     }
     final body = {
@@ -76,11 +75,7 @@ class ChatClient {
     Duration timeout,
   ) async {
     final response = await _client
-        .post(
-          Uri.parse(uri),
-          headers: _headers,
-          body: jsonEncode(body),
-        )
+        .post(Uri.parse(uri), headers: _headers, body: jsonEncode(body))
         .timeout(timeout);
     final data = _decodeBody(response);
     if (response.statusCode != 200) {
@@ -141,7 +136,9 @@ class ChatClient {
 
   static String _clip(String text) {
     final flattened = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-    return flattened.length <= 160 ? flattened : '${flattened.substring(0, 160)}…';
+    return flattened.length <= 160
+        ? flattened
+        : '${flattened.substring(0, 160)}…';
   }
 
   void dispose() => _client.close();

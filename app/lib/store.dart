@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'api/sync_api.dart';
+import 'config/settings.dart';
+import 'config/sync_config.dart';
 import 'i18n.dart';
 import 'model.dart';
-import 'config/settings.dart';
 
 /// 全局应用状态：持有全部业务数据、外观主题与语言，改动后写回本机存储。
 ///
@@ -25,6 +27,7 @@ class AppStore extends ChangeNotifier {
   Locale locale = const Locale('zh');
   late AppDict _dict = AppDict(locale.languageCode);
   ModelConfig config = const ModelConfig();
+  SyncConfig syncConfig = const SyncConfig();
 
   // ---- 业务数据 ----
   final ProfileInfo studyProfile = ProfileInfo();
@@ -44,6 +47,7 @@ class AppStore extends ChangeNotifier {
     store._readSettings();
     store._readData();
     store.config = await ModelConfig.load();
+    store.syncConfig = await SyncConfig.load();
     return store;
   }
 
@@ -88,12 +92,16 @@ class AppStore extends ChangeNotifier {
   void _readData() {
     final raw = _prefs.getString(_kData);
     if (raw == null || raw.isEmpty) return;
-    final Map<String, dynamic> json;
     try {
-      json = jsonDecode(raw) as Map<String, dynamic>;
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      _applyData(json);
     } catch (_) {
       return;
     }
+  }
+
+  /// 把一份完整数据写入内存（导入 / 云端下载共用）。
+  void _applyData(Map<String, dynamic> json) {
     studyProfile
       ..a = (json['studyProfile']?['a'] ?? '') as String
       ..b = (json['studyProfile']?['b'] ?? '') as String
@@ -118,26 +126,94 @@ class AppStore extends ChangeNotifier {
     List<T> target,
     T Function(Map<String, dynamic>) fromJson,
   ) {
+    target.clear();
     if (raw is! List) return;
-    target
-      ..clear()
-      ..addAll(raw.map((e) => fromJson(e as Map<String, dynamic>)));
+    target.addAll(raw.map((e) => fromJson(e as Map<String, dynamic>)));
+  }
+
+  /// 导出完整数据，供本地备份与云端同步使用。
+  Map<String, dynamic> exportData() => {
+    'version': 1,
+    'exportedAt': DateTime.now().toUtc().toIso8601String(),
+    'studyProfile': studyProfile.toJson(),
+    'workProfile': workProfile.toJson(),
+    'courses': courses.map((e) => e.toJson()).toList(),
+    'homeworks': homeworks.map((e) => e.toJson()).toList(),
+    'studyPlans': studyPlans.map((e) => e.toJson()).toList(),
+    'studyGoals': studyGoals.map((e) => e.toJson()).toList(),
+    'workSchedules': workSchedules.map((e) => e.toJson()).toList(),
+    'workTasks': workTasks.map((e) => e.toJson()).toList(),
+    'workGoals': workGoals.map((e) => e.toJson()).toList(),
+    'workPlans': workPlans.map((e) => e.toJson()).toList(),
+  };
+
+  /// 用一份完整数据覆盖本机，并立即写回本地存储。
+  Future<void> importData(Map<String, dynamic> json) async {
+    _applyData(json);
+    notifyListeners();
+    await _persist();
   }
 
   Future<void> _persist() async {
-    final json = {
-      'studyProfile': studyProfile.toJson(),
-      'workProfile': workProfile.toJson(),
-      'courses': courses.map((e) => e.toJson()).toList(),
-      'homeworks': homeworks.map((e) => e.toJson()).toList(),
-      'studyPlans': studyPlans.map((e) => e.toJson()).toList(),
-      'studyGoals': studyGoals.map((e) => e.toJson()).toList(),
-      'workSchedules': workSchedules.map((e) => e.toJson()).toList(),
-      'workTasks': workTasks.map((e) => e.toJson()).toList(),
-      'workGoals': workGoals.map((e) => e.toJson()).toList(),
-      'workPlans': workPlans.map((e) => e.toJson()).toList(),
-    };
-    await _prefs.setString(_kData, jsonEncode(json));
+    await _prefs.setString(_kData, jsonEncode(exportData()));
+  }
+
+  // ---------- 云端同步 ----------
+  Future<void> saveSyncConfig(SyncConfig config) async {
+    syncConfig = config;
+    notifyListeners();
+    await config.save();
+  }
+
+  /// 生成新同步码：把当前本机数据作为初始内容上传。
+  Future<SyncSnapshot> createCloud() async {
+    final api = SyncApi(baseUrl: syncConfig.baseUrl);
+    try {
+      final snapshot = await api.create(exportData());
+      await saveSyncConfig(
+        syncConfig.copyWith(
+          code: snapshot.code,
+          lastSyncAt: snapshot.updatedAt,
+        ),
+      );
+      return snapshot;
+    } finally {
+      api.dispose();
+    }
+  }
+
+  /// 用本机数据覆盖云端。
+  Future<SyncSnapshot> pushCloud() async {
+    if (!syncConfig.hasCode) {
+      throw SyncException('请先生成或填写同步码');
+    }
+    final api = SyncApi(baseUrl: syncConfig.baseUrl);
+    try {
+      final snapshot = await api.push(syncConfig.code, exportData());
+      await saveSyncConfig(syncConfig.copyWith(lastSyncAt: snapshot.updatedAt));
+      return snapshot;
+    } finally {
+      api.dispose();
+    }
+  }
+
+  /// 用云端数据覆盖本机。
+  Future<SyncSnapshot> pullCloud() async {
+    if (!syncConfig.hasCode) {
+      throw SyncException('请先生成或填写同步码');
+    }
+    final api = SyncApi(baseUrl: syncConfig.baseUrl);
+    try {
+      final snapshot = await api.pull(syncConfig.code);
+      if (snapshot == null) {
+        throw SyncException('云端没有找到这个同步码');
+      }
+      await importData(snapshot.data);
+      await saveSyncConfig(syncConfig.copyWith(lastSyncAt: snapshot.updatedAt));
+      return snapshot;
+    } finally {
+      api.dispose();
+    }
   }
 
   // ---------- 通用条目操作 ----------
@@ -214,7 +290,12 @@ class AppStore extends ChangeNotifier {
   }
 
   /// 保存学习 / 工作侧的三栏个人信息（a/b/c 对应设计图字段）。
-  Future<void> saveProfile(ProfileInfo info, String a, String b, String c) async {
+  Future<void> saveProfile(
+    ProfileInfo info,
+    String a,
+    String b,
+    String c,
+  ) async {
     info
       ..a = a.trim()
       ..b = b.trim()

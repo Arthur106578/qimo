@@ -52,16 +52,30 @@ class _ProfileFormState extends State<ProfileForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(controller: _a, decoration: InputDecoration(hintText: widget.aLabel)),
+        TextField(
+          controller: _a,
+          decoration: InputDecoration(hintText: widget.aLabel),
+        ),
         gap12,
-        TextField(controller: _b, decoration: InputDecoration(hintText: widget.bLabel)),
+        TextField(
+          controller: _b,
+          decoration: InputDecoration(hintText: widget.bLabel),
+        ),
         gap12,
-        TextField(controller: _c, decoration: InputDecoration(hintText: widget.cLabel)),
+        TextField(
+          controller: _c,
+          decoration: InputDecoration(hintText: widget.cLabel),
+        ),
         gap16,
         FilledButton(
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
-            await widget.store.saveProfile(widget.info, _a.text, _b.text, _c.text);
+            await widget.store.saveProfile(
+              widget.info,
+              _a.text,
+              _b.text,
+              _c.text,
+            );
             if (!mounted) return;
             messenger.showSnackBar(
               SnackBar(content: Text(widget.store.t('save'))),
@@ -136,7 +150,11 @@ class LanguageSelector extends StatelessWidget {
 
 /// 项目区：源代码入口、开源许可入口。
 class ProjectBlock extends StatelessWidget {
-  const ProjectBlock({super.key, required this.store, required this.onOpenLicense});
+  const ProjectBlock({
+    super.key,
+    required this.store,
+    required this.onOpenLicense,
+  });
   final AppStore store;
   final VoidCallback onOpenLicense;
 
@@ -152,9 +170,8 @@ class ProjectBlock extends StatelessWidget {
             title: Text(store.t('sourceCode')),
             trailing: Icon(Icons.chevron_right_rounded, color: p.inkSoft),
             onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(store.t('sourceCode'))),
-              );
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(store.t('sourceCode'))));
             },
           ),
           const Divider(height: 1),
